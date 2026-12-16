@@ -1,4 +1,4 @@
-> **Nexys Video branch** · [100 MHz Vivado build, LED checks and 16/64/256-slot simulation results](vivado/README.md)
+> **Nexys Video branch** · [Vivado frequency sweep, LED checks and 16/64/256-slot simulation results](vivado/README.md)
 >
 > The original 16-slot DE0-Nano baseline is documented below. Nexys Video timing and hardware tests are pending.
 

@@ -1,10 +1,26 @@
-# Nexys Video at 100 MHz
+# Nexys Video clock and capacity tests
 
 This branch targets the Digilent Nexys Video, XC7A200T-1SBG484C. The default book holds 16 live orders. A single DEPTH parameter sets the memory size, address widths and search limits. The DE0-Nano demo keeps its original settings.
 
 **Status** • The RTL and board wrapper passed simulation. Vivado implementation, post-route timing and physical replay remain unverified.
 
-## Build and run
+## Find a faster clock for the 16-slot demo
+
+From the repository root in a Vivado command shell, run
+
+```sh
+vivado -mode batch -source vivado/sweep.tcl
+```
+
+The [sweep](sweep.tcl) tries 300 down to 100 MHz in 25 MHz steps. Each attempt uses a fresh implementation. The first build with timed paths at the requested frequency and nonnegative setup, hold and pulse-width slacks gets a bitstream. For a single attempt, append `-tclargs 200` to the command.
+
+- Check `build/sweep_<timestamp>/results.csv`. FAIL means a timing check failed. ERROR means the run was inconclusive. This is a discrete search for a working target, so a pass gives a lower bound on the achievable clock.
+- Review the selected folder's `clocks.rpt`, `timing.rpt`, `route.rpt` and `utilisation.rpt`. Check for missing clocks, unintended unconstrained paths and implementation warnings before programming the printed `market.bit` in Hardware Manager.
+- Use the LED procedure below. The first ADD should still take 36 cycles. Latency in ns is 36,000 divided by the selected frequency in MHz. For example, 200 MHz gives 180 ns. The six-message demo does not measure sustained throughput.
+
+The board input constraint stays at 10 ns. [fast_top.sv](fast_top.sv) uses an MMCM and global clock buffers above 100 MHz and keeps the demo in reset until lock. The 100 MHz option bypasses the MMCM. See [AMD's MMCME2_BASE reference](https://docs.amd.com/r/en-US/ug953-vivado-7series-libraries/MMCME2_BASE). Clock ratios and replay behaviour were checked with a behavioural clock model. Vivado timing and physical operation remain unverified.
+
+## Fixed 100 MHz build and LED test
 
 From the repository root in a Vivado command shell with Artix-7 support, run
 
@@ -33,6 +49,7 @@ This counter measures one command. The throughput benchmark below uses a much lo
 |---:|---:|---:|---:|---:|
 | 50 MHz | 16 | 600 ns | 720 ns | 1.581 |
 | 100 MHz | 16 | 300 ns | 360 ns | 3.162 |
+| 200 MHz | 16 | 150 ns | 180 ns | 6.325 |
 | 100 MHz | 64 | 780 ns | 1,320 ns | 1.006 |
 | 100 MHz | 256 | 2,700 ns | 5,160 ns | 0.270 |
 
@@ -42,11 +59,12 @@ For a successful ADD the manager checks all D slots for duplicates and the scann
 
 ## Reproduce
 
-Install the [Python requirements](../verification/requirements.txt) and Icarus Verilog. The runner accepts 16, 64 or 256 slots and 50 or 100 MHz. Each invocation replaces the local results in `build/market/`. The 256-slot cocotb run checks the full store on every message and can take several minutes.
+Install the [Python requirements](../verification/requirements.txt) and Icarus Verilog. The runner accepts 16, 64 or 256 slots and 50, 100 or 200 MHz. These are ideal-clock simulations of the core. Each invocation replaces the local results in `build/market/`. The 256-slot cocotb run checks the full store on every message and can take several minutes.
 
 ```sh
 python -m pip install -r verification/requirements.txt
 python verification/run.py --mhz 100 --depth 16
+python verification/run.py --mhz 200 --depth 16
 python verification/run.py --mhz 100 --depth 64
 python verification/run.py --mhz 100 --depth 256
 ```

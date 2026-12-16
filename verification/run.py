@@ -14,7 +14,7 @@ MODULES = ["message_parser", "order_store", "order_manager", "bbo_engine", "mark
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--depth", type=int, choices=[16, 64, 256], default=16)
-    parser.add_argument("--mhz", type=int, choices=[50, 100], default=50)
+    parser.add_argument("--mhz", type=int, choices=[50, 100, 200], default=50)
     args = parser.parse_args()
     os.environ["BOOK_DEPTH"] = str(args.depth)
     os.environ["PERIOD_NS"] = str(1000 // args.mhz)
