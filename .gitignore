@@ -4,3 +4,5 @@ quartus/incremental_db/
 quartus/output_files/
 *.qws
 *.bak
+__pycache__/
+.venv/

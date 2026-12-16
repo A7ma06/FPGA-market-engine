@@ -6,29 +6,49 @@
 A hardware order-book engine running on the **Terasic DE0-Nano · Cyclone IV E**.  
 Decode a **128-bit message**, update a **16-slot order store**, and publish the **best bid and offer** after a complete book scan.
 
-![SystemVerilog](https://img.shields.io/badge/RTL-SystemVerilog-6366f1?style=for-the-badge)
-![Cyclone IV E](https://img.shields.io/badge/FPGA-Cyclone_IV_E-0ea5e9?style=for-the-badge)
-![50 MHz](https://img.shields.io/badge/Board_clock-50_MHz-14b8a6?style=for-the-badge)
+**ADD · CANCEL · TRADE** &nbsp; | &nbsp; **20,000 randomised messages** &nbsp; | &nbsp; **15 directed checks**
 
-**ADD · CANCEL · TRADE** &nbsp; | &nbsp; **SignalTap hardware capture** &nbsp; | &nbsp; **15 integration checks**
-
-[Hardware evidence](#captured-on-silicon) · [Resource & timing results](#inside-the-fpga) · [Run the tests](#run-the-tests) · [Replay on hardware](#replay-on-hardware)
+[Architecture](#architecture) · [Benchmarks](#simulation-results) · [Hardware capture](#captured-on-silicon) · [Run the tests](#run-the-tests)
 
 </div>
 
----
+## Architecture
 
-```text
-  128-bit message          Order-book update           Quote publication
- ┌────────────────┐     ┌─────────────────────┐      ┌──────────────────┐
- │ Message parser │───▶│ ADD / CANCEL / TRADE│───▶  │ 16-slot BBO scan │
- └────────────────┘     │ 16-slot order store │      └────────┬─────────┘
-                        └─────────────────────┘               ▼
-                                                    Best bid + best ask
-                                                    with validity flags
-```
+![Parser, order manager, shared store, BBO scan and quote outputs](docs/architecture.svg)
 
-The top-level valid/ready handshake accepts one command at a time. The order manager searches by order ID, applies the update, then shares the store's read port with the BBO scanner. Both quote prices and their valid flags are published together when the scan completes.
+The engine accepts one command at a time on `in_valid && in_ready`. The order manager looks up the order ID and updates the book. The scanner then reads the same 16 slots and publishes the highest bid and lowest ask together. Each side has its own validity flag.
+
+This is a single order book. The engine stores a symbol ID with each order, but the scanner combines all live orders into one quote. Both tests use symbol 1.
+
+## Simulation results
+
+**1.581 million valid updates/s** at a simulated 50 MHz, with **600 ns median** and **720 ns p99** from acceptance to quote. These are RTL results for the core using synthetic traffic. They exclude network and host delays.
+
+![Cumulative quote latency and rolling throughput for the 10,000 valid updates](docs/performance.png)
+
+| Command | Updates | Min cycles | Mean cycles | Median | p95 | p99 | Max |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| ADD | 4,114 | 36 | 36.00 | 36 | 36 | 36 | 36 |
+| CANCEL | 1,941 | 21 | 25.06 | 24 | 33 | 36 | 36 |
+| TRADE | 3,945 | 21 | 25.21 | 24 | 33 | 36 | 36 |
+| **All** | **10,000** | **21** | **29.62** | **30** | **36** | **36** | **36** |
+
+**Why 36 cycles?** An ADD remembers the first free slot but still checks the rest of the book for a duplicate ID. A CANCEL or TRADE can stop searching as soon as the ID matches. All three commands then run the full quote scan.
+
+**How throughput is measured.** The next command waits at the input while the engine is busy. Latency ends when `done` rises. The next handshake occurs two cycles later. The benchmark measures 9,999 intervals between 10,000 handshakes over 6,323,500 ns. The graph averages 250 consecutive intervals at a time.
+
+### Verification
+
+The [Python model](verification/order_book.py) uses a dictionary keyed by order ID. It calculates the best prices directly, independently of the hardware search and scan. At every completion the [cocotb test](verification/test_market.py) checks both prices, both validity flags, the error flag and every live order, including its remaining quantity.
+
+| Randomised stream · seed 42 | Messages | Expected rejections | Mismatches |
+|:--|--:|--:|--:|
+| Mixed commands and error cases | 10,000 | 3,122 | 0 |
+| Valid updates used for the benchmark | 10,000 | 0 | 0 |
+
+The mixed test exercises duplicate IDs, a full book, missing orders, zero quantities, oversized trades and a reserved command. Rejected commands must leave the book unchanged. Only the valid stream contributes to the performance figures.
+
+## Board build
 
 | Build footprint | Timing at 50 MHz | Verification |
 |:---|:---|:---|
@@ -46,8 +66,6 @@ A sell order for 30 hits the book at 110. A trade takes 10. The ask stays at 110
 Read the buses at each rising clock edge where `write_enable` is high. From left to right, the engine adds three orders, cancels the second buy, then writes slot 2 twice. The partial trade keeps the slot valid with 20 units remaining. The final trade clears its valid bit.
 
 ## Inside the FPGA
-
-The engine accepts one **128-bit message** on a valid/ready handshake. The order manager searches a **16-slot book** by order ID and applies the update. It then hands the same read port to the best-bid-and-offer scanner, which checks all 16 slots before publishing both prices and their valid flags together. A new command waits until the engine is ready again.
 
 The decoder selects fixed bit ranges combinationally. The order manager latches them on the rising edge where `in_valid && in_ready`. The integration test counts from that edge until `done` rises with the published quote. The first ADD to an empty book took **37 → 36 cycles** in simulation. Cancelling an order in slot 0 took **22 → 21 cycles**. Each saved cycle is 20 ns at the board clock.
 
@@ -77,7 +95,28 @@ The board controller checks each result. The integration testbench adds **15 pas
 
 ## Run the tests
 
-Install Icarus Verilog and put iverilog and vvp on PATH. From PowerShell in the repository root, run:
+Install Icarus Verilog with `iverilog` and `vvp` on PATH. Run the following from the repository root. Tested with Python 3.12, cocotb 2.1 and Icarus Verilog 12.
+
+### Randomised verification and benchmark
+
+```sh
+python -m pip install -r verification/requirements.txt
+python verification/run.py
+```
+
+The runner compiles `market_top`, runs both tests and generates the [latency summary](docs/latency_cycles.csv) and plots. Local outputs go to `build/market/` so running the tests leaves the published results untouched.
+
+| Output | Contents |
+|:--|:--|
+| `mixed.csv`, `benchmark.csv` | Command, error flag, book depth, acceptance time and cycles to quote for each message |
+| `latency_cycles.csv` | Latency by command and across the valid stream |
+| `performance.png` | Quote latency and rolling throughput |
+
+To regenerate the graphs from the local CSV files, run `python verification/plots.py`. The seed, stream length and clock period are set in [test_market.py](verification/test_market.py).
+
+### Directed SystemVerilog tests
+
+From PowerShell, run
 
 ```powershell
 .\run_tests.ps1

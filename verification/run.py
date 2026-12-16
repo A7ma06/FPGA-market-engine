@@ -1,0 +1,26 @@
+from pathlib import Path
+
+from cocotb_tools.runner import get_runner, get_results
+
+from plots import report
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build" / "market"
+MODULES = ["message_parser", "order_store", "order_manager", "bbo_engine", "market_top"]
+
+
+if __name__ == "__main__":
+    BUILD.mkdir(parents=True, exist_ok=True)
+    for name in ["benchmark.csv", "mixed.csv", "latency_cycles.csv", "performance.png"]:
+        (BUILD / name).unlink(missing_ok=True)
+
+    runner = get_runner("icarus")
+    runner.build(sources=[ROOT / "rtl" / (name + ".sv") for name in MODULES],
+                 hdl_toplevel="market_top", build_dir=BUILD, always=True)
+    result = runner.test(hdl_toplevel="market_top", test_module="test_market",
+                         test_dir=BUILD, build_dir=BUILD)
+    tests, failed = get_results(result)
+    if tests != 2 or failed:
+        raise SystemExit("Market engine verification failed")
+
+    report()
