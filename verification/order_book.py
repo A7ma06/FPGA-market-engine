@@ -1,6 +1,8 @@
+import os
+
 ADD, CANCEL, TRADE = 0, 1, 2
 SELL, BUY = 0, 1
-DEPTH = 16
+DEPTH = int(os.getenv("BOOK_DEPTH", "16"))
 MAX_PRICE = 0xffffffff
 
 

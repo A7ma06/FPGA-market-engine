@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
-module order_manager (
+module order_manager #(
+    parameter integer DEPTH = 16
+) (
     input logic clk,
     input logic rst,
 
@@ -12,7 +14,7 @@ module order_manager (
     input logic [31:0] price,
     input logic [31:0] quantity,
     input logic scan_enable,
-    input logic [3:0] scan_addr,
+    input logic [$clog2(DEPTH)-1:0] scan_addr,
 
 
 
@@ -36,7 +38,7 @@ module order_manager (
     logic [31:0] read_quantity;
 
     logic write_enable;
-    logic [3:0] write_address;
+    logic [$clog2(DEPTH)-1:0] write_address;
     logic write_valid;
 
     logic [1:0]  cmd_type_q;
@@ -50,16 +52,16 @@ module order_manager (
     logic        store_side;
     logic [31:0] store_price;
     logic [31:0] store_quantity;
-    logic [3:0] search_addr;
+    logic [$clog2(DEPTH)-1:0] search_addr;
     logic free_found_q;
-    logic [3:0] free_addr_q;
+    logic [$clog2(DEPTH)-1:0] free_addr_q;
     logic error_q;
     assign cmd_ready = (state == IDLE) && !scan_enable && !rst;
     assign scan_valid = read_valid;
     assign scan_side = read_side;
     assign scan_price = read_price;
 
-order_store store (
+order_store #(.DEPTH(DEPTH)) store (
     .clk(clk),
     .rst(rst),
 
@@ -120,13 +122,13 @@ always_ff @ (posedge clk) begin
 // increments addr while finding the correct address during search
 always_ff @(posedge clk) begin
     if (rst || state == IDLE) begin
-        search_addr <= 4'd0;
+        search_addr <= '0;
     end
     else begin
         if (state == SEARCH && 
             next_state == SEARCH && 
-            search_addr != 4'd15) begin 
-            search_addr <= search_addr + 4'd1;
+            search_addr != DEPTH - 1) begin 
+            search_addr <= search_addr + 1'b1;
         end 
         end
     end
@@ -157,7 +159,7 @@ always_ff @(posedge clk) begin
 always_ff @(posedge clk) begin
     if (rst || state == IDLE) begin
         free_found_q <= 1'b0;
-        free_addr_q <= 4'd0;
+        free_addr_q <= '0;
     end
     else if (state == SEARCH &&
              cmd_type_q == ADD &&
@@ -254,7 +256,7 @@ always_comb begin
 
                 next_state = DONE; // Error
             end
-            else if (search_addr == 4'd15) begin
+            else if (search_addr == DEPTH - 1) begin
                 if (free_found_q || !read_valid)
                     next_state = WRITE;
                 else
@@ -276,7 +278,7 @@ always_comb begin
                 else
                     next_state = WRITE;
             end
-            else if (search_addr == 4'd15)
+            else if (search_addr == DEPTH - 1)
                 next_state = DONE; // Not found
             else
                 next_state = SEARCH;

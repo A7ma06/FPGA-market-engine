@@ -1,5 +1,7 @@
 `timescale 1ns/1ps
-module bbo_engine (
+module bbo_engine #(
+    parameter integer DEPTH = 16
+) (
     input logic rst,
     input logic clk,
     input logic start,
@@ -7,7 +9,7 @@ module bbo_engine (
     input logic read_valid,
     input logic read_side,
 
-    output logic [3:0] scan_addr,
+    output logic [$clog2(DEPTH)-1:0] scan_addr,
     output logic [31:0] best_bid,
     output logic [31:0] best_ask,
     output logic best_bid_valid,
@@ -57,11 +59,11 @@ always_ff @(posedge clk) begin
 // scan_addr increment
 always_ff @(posedge clk) begin
     if (rst || state == IDLE) begin
-        scan_addr <= 4'd0;
+        scan_addr <= '0;
     end
         else if (state == SCAN &&
-                scan_addr != 4'd15) begin
-        scan_addr <= scan_addr + 4'd1 ;
+                scan_addr != DEPTH - 1) begin
+        scan_addr <= scan_addr + 1'b1 ;
         end
     end
 // flag to make sure we r using a valid value not inital value
@@ -103,7 +105,7 @@ always_comb begin
 
     SCAN: begin
         
-    if (scan_addr == 4'd15)
+    if (scan_addr == DEPTH - 1)
         next_state = DONE;
     else begin
         next_state = SCAN;
