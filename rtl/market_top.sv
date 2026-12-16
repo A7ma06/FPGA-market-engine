@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 
-module market_top (
+module market_top #(
+    parameter integer DEPTH = 16
+) (
     input  logic         clk,
     input  logic         rst,
 
@@ -39,7 +41,7 @@ typedef enum logic [2:0]{
 
     // Controller / shared store / BBO
     logic        scan_enable, scan_start, scan_done;
-    logic [3:0]  scan_addr;
+    logic [$clog2(DEPTH)-1:0]  scan_addr;
     logic        scan_valid, scan_side;
     logic [31:0] scan_price;
 
@@ -74,7 +76,7 @@ message_parser #(.REGISTER_OUTPUTS(1'b0)) parser (
     .quantity(quantity),
     .out_valid(parsed_valid)
 );
-order_manager manager (
+order_manager #(.DEPTH(DEPTH)) manager (
     .clk(clk),
     .rst(rst),
 
@@ -97,7 +99,7 @@ order_manager manager (
     .scan_side(scan_side),
     .scan_price(scan_price)
 );
-bbo_engine bbo (
+bbo_engine #(.DEPTH(DEPTH)) bbo (
     .clk(clk),
     .rst(rst),
     .start(scan_start),

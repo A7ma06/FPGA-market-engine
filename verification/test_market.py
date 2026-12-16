@@ -1,4 +1,5 @@
 import csv
+import os
 import random
 
 import cocotb
@@ -10,7 +11,7 @@ from order_book import ADD, CANCEL, TRADE, BUY, DEPTH, MAX_PRICE, update, best_p
 
 SEED = 42
 N = 10_000
-PERIOD_NS = 20
+PERIOD_NS = int(os.getenv("PERIOD_NS", "20"))
 SYMBOL = 1
 NAMES = ["ADD", "CANCEL", "TRADE", "RESERVED"]
 
@@ -51,7 +52,8 @@ def mixed_message(rng, orders, new_id):
 
 def valid_message(rng, orders, new_id):
     roll = rng.randrange(100)
-    if not orders or (roll < 40 and len(orders) < DEPTH):
+    # Replay the same workload at every depth, with at most 16 live orders.
+    if not orders or (roll < 40 and len(orders) < min(16, DEPTH)):
         side, price = random_price(rng)
         return ADD, new_id, price, rng.randint(1, 100), side
 
@@ -116,7 +118,7 @@ async def run_stream(dut, message, filename):
         else:
             dut.in_valid.value = 0
 
-        for cycles in range(64):
+        for cycles in range(2 * DEPTH + 16):
             assert dut.in_ready.value == 0, context
             if dut.done.value == 1:
                 break
