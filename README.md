@@ -6,11 +6,11 @@ A SystemVerilog order book for the **Nexys Video**. It processes one ADD, CANCEL
 
 ## System architecture
 
-![Solid red shows the working replay, parser, book, BBO and checker. Dashed paths show planned market data and paper order processing.](docs/assets/architecture.svg)
+![The planned Nasdaq ITCH feed, indexed book and paper order path appear above the separate V2 hardware replay in red.](docs/assets/architecture.svg)
 
-**V2 on the FPGA** · The [replay controller](hw/rtl/market_demo_controller.sv) sends six 128-bit commands. The [manager](hw/rtl/order_manager.sv) updates the [16-slot store](hw/rtl/order_store.sv), then the [scanner](hw/rtl/bbo_engine.sv) finds the highest bid and lowest ask. The controller checks each response before sending the next command.
+**V2 on the FPGA** · The [replay controller](hw/rtl/market_demo_controller.sv) sends six local commands in a custom 128-bit format. The [manager](hw/rtl/order_manager.sv) updates the [16-slot store](hw/rtl/order_store.sv), then the [scanner](hw/rtl/bbo_engine.sv) finds the highest bid and lowest ask. The controller checks each response before sending the next command.
 
-**Next** · Send the same commands from Rust over 1 GbE and check every returned quote against the software book. ITCH needs wider order IDs, partial cancels and replacements. The 10 GbE stage targets a future board with SFP+.
+**Planned feed** · Nasdaq [TotalView-ITCH 5.0](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification_5.0.pdf) messages arrive inside MoldUDP64 packets on the UDP feed. The receiver will unpack the messages and decode them into book updates. The planned book will handle 64-bit order references, partial cancels and replacements. The first Ethernet target is 1 GbE on the Nexys Video, with 10 GbE on a future SFP+ board.
 
 ## Hardware replay at 100 MHz
 
