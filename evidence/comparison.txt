@@ -1,4 +1,0 @@
-mixed stream: 10000 matching message indices, commands, occupancy and error flags. All finished one cycle earlier.
-Mean latency: 30.5454 to 29.5454 cycles.
-benchmark stream: 10000 matching message indices, commands, occupancy and error flags. All finished one cycle earlier.
-Mean latency: 29.6213 to 28.6213 cycles.

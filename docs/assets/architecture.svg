@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="544" viewBox="0 0 1500 544" role="img" aria-labelledby="title description">
+<title id="title">NAS-Eng1ne | System architecture</title>
+<desc id="description">The red path runs on the Nexys Video, from six local commands to a checked best bid and offer. The planned network feed will supply a wider book. Quote analytics and risk checks will feed an offline order encoder and host loopback.</desc>
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#212228" stroke-width="1"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#afb6c3"/></marker>
+  <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ff5262"/></marker>
+  <style>
+    text {font-family:'DejaVu Sans',Arial,sans-serif; fill:#f5f5f7}
+    .heading {font-weight:700; font-size:22px}
+    .note {font-size:18px; fill:#c2c7d1}
+    .label,.live {font-family:'DejaVu Sans Mono',monospace; font-size:18px; font-weight:bold; letter-spacing:1px; fill:#bac1cf}
+    .live {fill:#ff6975}
+    .plan {stroke:#afb6c3; stroke-width:2.6; stroke-dasharray:7 5; fill:none; marker-end:url(#arrow)}
+    .built {stroke:#ff5262; stroke-width:3.4; fill:none; marker-end:url(#red)}
+  </style>
+</defs>
+<rect width="1500" height="544" fill="#0a0b0e"/>
+<rect width="1500" height="544" fill="url(#grid)"/>
+<path d="M0 0H1500" stroke="#a91a2d" stroke-width="9"/>
+<text x="36" y="44" class="label">01   MARKET DATA</text>
+<path d="M1009 37h58" class="built"/><text x="1081" y="44" class="note">On FPGA</text>
+<path d="M1217 37h58" class="plan"/><text x="1290" y="44" class="note">Planned</text>
+<text x="36" y="219" class="live">02   NEXYS VIDEO  /  V2</text>
+<rect x="27" y="337" width="224" height="32" fill="#0a0b0e"/><text x="36" y="363" class="label">03   PAPER ORDERS</text>
+<path d="M1334 155V178H750V231" class="plan"/>
+<text x="775" y="209" class="note">Wider IDs · indexed BRAM · multiple symbols</text>
+<path d="M1042 329V382H166V410" class="plan"/>
+<text x="1066" y="387" class="note">Valid quotes</text>
+<g transform="translate(36 61)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Rust replay</text>
+  <text x="130" y="56" class="note">Historical feed</text>
+  <text x="130" y="79" class="note">Sequence + time</text>
+</g>
+<path d="M296 108h29" class="plan"/>
+<g transform="translate(328 61)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Ethernet RX</text>
+  <text x="130" y="56" class="note">1 GbE MAC</text>
+  <text x="130" y="79" class="note">Later 10 GbE / SFP+</text>
+</g>
+<path d="M588 108h29" class="plan"/>
+<g transform="translate(620 61)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">IPv4 + UDP</text>
+  <text x="130" y="56" class="note">Frame checks</text>
+  <text x="130" y="79" class="note">CDC FIFO</text>
+</g>
+<path d="M880 108h29" class="plan"/>
+<g transform="translate(912 61)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">MoldUDP64</text>
+  <text x="130" y="56" class="note">Unpack messages</text>
+  <text x="130" y="79" class="note">Gap recovery</text>
+</g>
+<path d="M1172 108h29" class="plan"/>
+<g transform="translate(1204 61)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">ITCH 5.0</text>
+  <text x="130" y="56" class="note">Decode events</text>
+  <text x="130" y="79" class="note">64-bit order IDs</text>
+</g>
+<g transform="translate(36 235)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
+  <text x="130" y="30" class="heading">Local replay</text>
+  <text x="130" y="56" class="note">6 commands</text>
+  <text x="130" y="79" class="note">Ready / valid</text>
+</g>
+<path d="M296 282h29" class="built"/>
+<g transform="translate(328 235)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
+  <text x="130" y="30" class="heading">Message parser</text>
+  <text x="130" y="56" class="note">128-bit word</text>
+  <text x="130" y="79" class="note">ID · side · price · qty</text>
+</g>
+<path d="M588 282h29" class="built"/>
+<g transform="translate(620 235)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
+  <text x="130" y="30" class="heading">Order book</text>
+  <text x="130" y="56" class="note">16 slots · 1 symbol</text>
+  <text x="130" y="79" class="note">Add / cancel / trade</text>
+</g>
+<path d="M880 282h29" class="built"/>
+<g transform="translate(912 235)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
+  <text x="130" y="30" class="heading">BBO scan</text>
+  <text x="130" y="56" class="note">Best bid + ask</text>
+  <text x="130" y="79" class="note">Valid · done · error</text>
+</g>
+<path d="M1172 282h29" class="built"/>
+<g transform="translate(1204 235)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
+  <text x="130" y="30" class="heading">Board check</text>
+  <text x="130" y="56" class="note">Expected quotes</text>
+  <text x="130" y="79" class="note">LEDs + ILA trace</text>
+</g>
+<g transform="translate(36 414)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Quote analytics</text>
+  <text x="130" y="56" class="note">Spread · midpoint</text>
+  <text x="130" y="79" class="note">Top-level size</text>
+</g>
+<path d="M296 461h29" class="plan"/>
+<g transform="translate(328 414)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Strategy</text>
+  <text x="130" y="56" class="note">Signal rules</text>
+  <text x="130" y="79" class="note">Quote freshness</text>
+</g>
+<path d="M588 461h29" class="plan"/>
+<g transform="translate(620 414)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Risk checks</text>
+  <text x="130" y="56" class="note">Size + price limits</text>
+  <text x="130" y="79" class="note">Position bounds</text>
+</g>
+<path d="M880 461h29" class="plan"/>
+<g transform="translate(912 414)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Order encoder</text>
+  <text x="130" y="56" class="note">Paper orders</text>
+  <text x="130" y="79" class="note">UDP / MAC TX</text>
+</g>
+<path d="M1172 461h29" class="plan"/>
+<g transform="translate(1204 414)" text-anchor="middle">
+  <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
+  <text x="130" y="30" class="heading">Host loopback</text>
+  <text x="130" y="56" class="note">Reference book</text>
+  <text x="130" y="79" class="note">Latency + loss</text>
+</g>
+</svg>

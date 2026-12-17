@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-EVIDENCE = ROOT / "evidence" / "ila100"
+EVIDENCE = ROOT / "docs" / "data" / "ila100"
 FIELDS = "accept done error bid ask bid_valid ask_valid pass fail op id qty".split()
 
 
@@ -33,7 +33,7 @@ def simulate():
     BUILD.mkdir(exist_ok=True)
     binary = BUILD / "ila_window"
     subprocess.run(["iverilog", "-g2012", "-s", "ila_window", "-o", binary,
-                    *sorted((ROOT / "rtl").glob("*.sv")), ROOT / "verification/ila_window.sv"], check=True)
+                    *sorted((ROOT / "hw" / "rtl").glob("*.sv")), ROOT / "verification/tb/ila_window.sv"], check=True)
     result = subprocess.run(["vvp", binary], capture_output=True, text=True, check=True)
     (BUILD / "ila_sim.csv").write_text(result.stdout)
     reader = csv.reader(result.stdout.splitlines())

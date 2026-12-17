@@ -6,9 +6,9 @@ __pycache__/
 *.dcp
 *.bit
 *.ltx
-quartus/db/
-quartus/incremental_db/
-quartus/output_files/
+hw/quartus/db/
+hw/quartus/incremental_db/
+hw/quartus/output_files/
 *.qws
 *.bak
 .venv/

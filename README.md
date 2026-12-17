@@ -1,67 +1,47 @@
-# NAS-Eng1ne  /  V2
+# NAS-Eng1ne
 
-A single-symbol FPGA order book that processes ADD, CANCEL and TRADE messages and publishes the best bid and offer. The Nexys Video demo replays six commands and checks each result in hardware.
+A SystemVerilog order book for the **Nexys Video**. It processes one ADD, CANCEL or TRADE at a time and publishes the best bid and offer for a single symbol.
 
-**100 MHz hardware replay**  ·  **150 MHz routed timing**  ·  **16 slots**  ·  **20,000 simulated commands**
-
-![Waveform plotted from the Nexys Video hardware capture](docs/hardware.png)
-
-The Nexys Video accepted six commands and passed its on-board checks. All 12 recorded fields matched a fresh RTL simulation on every one of the 1,024 samples, including the 32 samples before the trigger. That gives **12,288 field comparisons with zero mismatches** for this fixed replay.
-
-[Raw ILA export](evidence/ila100/NAS-replay.csv) · [Original Vivado screenshot](evidence/ila100/waveform.png) · [Reproduce the comparison](evidence/ila100/README.md) · [Earlier DE0-Nano implementation](https://github.com/A7ma06/FPGA-market-engine/tree/8da0b6d7a0a8bc10cd75afe9578decf2c8db2df7)
+[RTL](hw/rtl) · [Build and test](docs/build.md) · [Hardware data](docs/data) · [Verification](verification)
 
 ## System architecture
 
-![Current and planned system architecture](docs/architecture.png)
+![Solid red shows the working replay, parser, book, BBO and checker. Dashed paths show planned market data and paper order processing.](docs/assets/architecture.svg)
 
-[Build the 150 MHz recheck](recheck/README.md) · [Earlier sweep and tests](BUILD.md) · [Capture on hardware](docs/capture.md) · [Network and 10 GbE roadmap](docs/roadmap.md)
+**V2 on the FPGA** · The [replay controller](hw/rtl/market_demo_controller.sv) sends six 128-bit commands. The [manager](hw/rtl/order_manager.sv) updates the [16-slot store](hw/rtl/order_store.sv), then the [scanner](hw/rtl/bbo_engine.sv) finds the highest bid and lowest ask. The controller checks each response before sending the next command.
 
-## Routed implementation
+**Next** · Send the same commands from Rust over 1 GbE and check every returned quote against the software book. ITCH needs wider order IDs, partial cancels and replacements. The 10 GbE stage targets a future board with SFP+.
 
-![Critical path by slice](docs/critical-path.png)
+## Hardware replay at 100 MHz
 
-The latest 150 MHz run passed with **+0.284 ns setup** and **+0.037 ns hold** slack. The board demo used 272 LUTs and 185 flip-flops. All 432 routable nets were routed. Both earlier warnings cleared. Physical replay at this frequency remains to be checked.
+![Original Vivado ILA capture of the six-command replay on the Nexys Video](docs/assets/waveform.png)
 
-[Latest Vivado evidence and placement](evidence/recheck150/README.md) · [Previous 150 MHz implementation](evidence/routed150/README.md)
+[Original ILA CSV](docs/data/ila100/NAS-replay.csv) · [Probe map](docs/build.md#capture-the-replay) · [Compare against RTL](verification/check_capture.py)
 
-## What changed
+| Command | Accepted at sample | Done at sample | Best bid | Best ask |
+|---|---:|---:|---:|---:|
+| Add bid ID 1, 50 @ 100 | 32 | 68 | 100 | — |
+| Add bid ID 2, 20 @ 105 | 69 | 105 | 105 | — |
+| Add ask ID 3, 30 @ 110 | 106 | 142 | 105 | 110 |
+| Cancel ID 2 | 143 | 165 | 100 | 110 |
+| Fill 10 of ID 3 | 166 | 189 | 100 | 110 |
+| Fill remaining 20 of ID 3 | 190 | 213 | 100 | — |
 
-The original design selected one memory address for both searching and scanning. The 100 MHz timing report showed that selector on the slowest path. The search counter now drives ID and quantity reads directly, while the scan counter drives side and price. Only the valid bits need both addresses. The scanner also initialises as the manager finishes, saving one cycle on every tested command.
+Cancelling ID 2 restored the bid to 100. The ask stayed at 110 until the last fill. The board asserted PASS at sample **214**. All 12 fields matched RTL simulation across 1,024 samples, giving **12,288 comparisons with zero mismatches**.
 
-| Vivado run on XC7A200T-1 | Target | Setup slack | Hold slack | Result |
-|---|---:|---:|---:|---|
-| Experiment 01 | 125 MHz | +0.416 ns | +0.080 ns | Pass |
-| Experiment 01 | 150 MHz | −0.384 ns | +0.106 ns | Fail |
-| Experiment 02 | 150 MHz | +0.354 ns | +0.096 ns | Pass |
-| Reset and voltage recheck | 150 MHz | +0.284 ns | +0.037 ns | Pass |
+## Implementation · Artix-7 XC7A200T-1
 
-The 150 MHz runs used the same target and book depth. Setup slack improved by 0.738 ns from Experiment 01 to 02. The subsequent recheck cleared two warnings and retained a 0.668 ns improvement over Experiment 01. Pulse-width slack was +2.083 ns in all three 150 MHz runs. Experiment 01 values come from the sweep summary. The Experiment 02 values were checked against the full timing report. The sweep ended at the first pass. Maximum frequency and a physical 150 MHz replay remain unverified.
+| Vivado 2026.1 build | Setup slack | Hold slack | Pulse width slack | Fully routed nets |
+|---|---:|---:|---:|---:|
+| [100 MHz · ILA capture](docs/data/ila100/timing.rpt) | +3.142 ns | +0.050 ns | +3.750 ns | [3,956 / 3,956](docs/data/ila100/route.rpt) |
+| [150 MHz · post-route](docs/data/routed150/timing.rpt) | +0.284 ns | +0.037 ns | +2.083 ns | [432 / 432](docs/data/routed150/route.rpt) |
 
-## Compare the RTL simulation
+After separating the search and scan addresses, setup slack at 150 MHz improved from [−0.384 ns](docs/data/sweep.csv) to [+0.284 ns](docs/data/routed150/results.csv). Starting the scan as the update finishes saved one cycle per command.
 
-![Six-message simulation trace](docs/replay.png)
-
-The second buy improves the bid from 100 to 105. Cancelling that order restores 100. A trade of 10 leaves 20 at the ask of 110. The final trade removes that ask. An invalid side is drawn as a dash.
-
-[Raw replay samples](evidence/replay.csv) · [Replay controller](rtl/market_demo_controller.sv) · [Order store](rtl/order_store.sv)
-
-The diagram above numbers the first acceptance as sample 0. The ILA trigger was at buffer sample 32, and the first done was sampled at 68. The RTL publishes the first ADD result just after edge 35, counting the acceptance edge as zero. A rising-edge analyser sees the updated done flag at sample 36. At 150 MHz the 35-cycle interval corresponds to **233.3 ns** of core latency. This calculation excludes transport and host processing.
+The [150 MHz demo](docs/data/routed150/utilisation.rpt) used **272 LUTs, 185 flip-flops, 0 BRAMs and 0 DSPs**. These figures cover the fixed replay without the ILA. A 150 MHz board capture is still pending.
 
 ## Verification
 
-Run from the repository root with Python 3 and Icarus Verilog installed.
+The [cocotb tests](verification/test_market.py) checked 20,000 commands against a [Python order book](verification/order_book.py). The mixed stream included 3,122 expected rejections. The 10,000 valid updates took **29 cycles at p50** and **35 cycles at p99**, averaging **4.082 million updates/s** with a simulated 125 MHz clock.
 
-```sh
-python3 verification/check_capture.py
-sh verification/check_rtl.sh
-python3 -m pip install -r verification/requirements.txt
-python3 verification/run.py --depth 16 --mhz 125
-```
-
-The Python model checks each live order, quote, side-valid flag and error response. Both seeded streams passed. The mixed stream included 3,122 expected rejections. In the valid-only stream, median latency fell from 30 to 29 cycles and p99 from 36 to 35 cycles. The graph below uses an ideal **125 MHz simulation clock**.
-
-![Valid stream simulation](evidence/performance.png)
-
-[Directed tests](evidence/directed.txt) · [Comparison](evidence/comparison.txt) · [Simulation log](evidence/simulation.txt) · [Latency data](evidence/latency_cycles.csv)
-
-The current design accepts one command at a time. The demo uses a fixed sequence, so synthesis can simplify logic. The next milestone is deterministic Rust replay over 1 GbE with an independent host check. The later ITCH and 10 GbE stages are described in the roadmap.
+[Reproduce the results](docs/build.md#simulate) · [Timing experiments](docs/build.md#timing-experiments) · [Vivado reports](docs/data/routed150)
