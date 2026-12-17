@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="570" viewBox="0 0 1500 570" role="img" aria-labelledby="title description">
 <title id="title">NAS-Eng1ne | System architecture</title>
-<desc id="description">The red path runs on the Nexys Video, from six local commands to a checked best bid and offer. The planned Nasdaq ITCH feed will supply a separate indexed order book. Quote analytics and risk checks will feed an offline order encoder and host loopback.</desc>
+<desc id="description">The red path runs on the Nexys Video, from 48 local commands to a checked best bid and offer. The planned Nasdaq ITCH feed will supply a separate indexed order book. Quote analytics and risk checks will feed an offline order encoder and host loopback.</desc>
 <defs>
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#212228" stroke-width="1"/></pattern>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#afb6c3"/></marker>
@@ -25,7 +25,7 @@
 <path d="M1334 155V180H166V237" class="plan"/>
 <text x="970" y="207" class="note">Decoded order events</text>
 <path d="M36 377H1464" stroke="#71313a" stroke-width="2"/>
-<text x="36" y="417" class="live">03   NEXYS VIDEO  /  V2  ·  LOCAL HARDWARE REPLAY</text>
+<text x="36" y="417" class="live">03   NEXYS VIDEO  /  V2  ·  150 MHz HARDWARE REPLAY</text>
 <g transform="translate(36 61)" text-anchor="middle">
   <path d="M0 0H246L260 14V94H0Z" stroke="#6b737f" stroke-dasharray="7 5" fill="#14171d" stroke-width="1.6"/>
   <text x="130" y="30" class="heading">Nasdaq feed</text>
@@ -97,7 +97,7 @@
 <g transform="translate(36 437)" text-anchor="middle">
   <path d="M0 0H246L260 14V94H0Z" stroke="#f04357" fill="#270f15" stroke-width="2.4"/>
   <text x="130" y="30" class="heading">Local replay</text>
-  <text x="130" y="56" class="note">6 commands</text>
+  <text x="130" y="56" class="note">48 commands</text>
   <text x="130" y="79" class="note">Ready / valid</text>
 </g>
 <path d="M296 484h29" class="built"/>
