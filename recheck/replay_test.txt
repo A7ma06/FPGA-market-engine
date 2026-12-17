@@ -1,0 +1,14 @@
+PASS:         100 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 6760000 (1ps)
+PASS:         125 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5560000 (1ps)
+PASS:         130 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5361324 (1ps)
+PASS:         135 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5170784 (1ps)
+PASS:         140 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4992258 (1ps)
+PASS:         145 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4840992 (1ps)
+PASS:         150 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4686198 (1ps)

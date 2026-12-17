@@ -1,0 +1,24 @@
+Simulating 16 slots at 125 MHz
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 12.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_market.check_market (1/2)
+2523652.00ns INFO     cocotb.market_top                  Checked 10000 messages against Python, seed 42
+2523652.00ns INFO     cocotb.regression                  test_market.check_market passed
+2523652.00ns INFO     cocotb.regression                  running test_market.benchmark (2/2)
+4973376.00ns INFO     cocotb.market_top                  Checked 10000 messages against Python, seed 42
+4973376.00ns INFO     cocotb.regression                  test_market.benchmark passed
+4973376.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** test_market.check_market       PASS     2523652.00          11.00     229390.93  **
+                                                        ** test_market.benchmark          PASS     2449724.00          10.05     243756.06  **
+                                                        **************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0            4973376.00          21.05     236241.32  **
+                                                        **************************************************************************************
+Mixed stream: 10,000 checked, 3,122 expected rejections
+command  count  min  mean  p50  p95  p99  max
+    ADD   4114   35 35.00   35   35   35   35
+ CANCEL   1941   20 24.06   23   32   35   35
+  TRADE   3945   20 24.21   23   32   35   35
+    ALL  10000   20 28.62   29   35   35   35
+4.0822 million updates/s over 2,449,408 ns of simulated time

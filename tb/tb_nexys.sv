@@ -24,7 +24,7 @@ module tb_nexys #(parameter integer DEPTH = 16);
             sw = 2;
             repeat (3) @(negedge clk);
             latency[15:8] = led;
-            if (latency !== 2 * DEPTH + 4)
+            if (latency !== 2 * DEPTH + 3)
                 $fatal(1, "Incorrect first ADD latency %0d", latency);
         end
         $display("PASS: depth %0d, two board replays, first ADD %0d cycles", DEPTH, latency);

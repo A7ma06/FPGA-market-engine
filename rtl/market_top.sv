@@ -20,10 +20,9 @@ module market_top #(
     output logic         best_ask_valid
 );
 
-typedef enum logic [2:0]{
+typedef enum logic [1:0]{
     IDLE,
     UPDATE,
-    SCAN_START,
     SCAN,
     REPORT } state_t;
     state_t state, next_state;
@@ -56,8 +55,10 @@ typedef enum logic [2:0]{
     assign in_ready = (state == IDLE) && cmd_ready;
     assign busy = (state != IDLE);
     assign done = (state == REPORT && !rst);
-    assign scan_start = (state == SCAN_START);
-    assign scan_enable = (state == SCAN_START || state == SCAN);
+    // The store update is complete in manager_done. Initialise the BBO
+    // registers on this edge so slot 0 can be read on the next cycle.
+    assign scan_start = (state == UPDATE && manager_done);
+    assign scan_enable = (state == SCAN);
 
 
 message_parser #(.REGISTER_OUTPUTS(1'b0)) parser (
@@ -166,17 +167,9 @@ always_comb begin
 
 
     UPDATE: begin
-        if (manager_done) begin
-            next_state = SCAN_START;
-        end
-     end
-
-
-    SCAN_START: begin
-        
-        next_state = SCAN;
-     end
-    
+        if (manager_done)
+            next_state = SCAN;
+    end
 
     SCAN: begin
         if (scan_done) begin

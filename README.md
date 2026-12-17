@@ -1,135 +1,67 @@
-> **Nexys Video branch** · [100 MHz Vivado build, LED checks and 16/64/256-slot simulation results](vivado/README.md)
->
-> The original 16-slot DE0-Nano baseline is documented below. Nexys Video timing and hardware tests are pending.
+# NAS-Eng1ne  /  V2
 
-<div align="center">
+A single-symbol FPGA order book that processes ADD, CANCEL and TRADE messages and publishes the best bid and offer. The Nexys Video demo replays six commands and checks each result in hardware.
 
-# FPGA MARKET ENGINE
-### From market messages to best bid & offer — in SystemVerilog.
+**100 MHz hardware replay**  ·  **150 MHz routed timing**  ·  **16 slots**  ·  **20,000 simulated commands**
 
-A hardware order-book engine running on the **Terasic DE0-Nano · Cyclone IV E**.  
-Decode a **128-bit message**, update a **16-slot order store**, and publish the **best bid and offer** after a complete book scan.
+![Waveform plotted from the Nexys Video hardware capture](docs/hardware.png)
 
-**ADD · CANCEL · TRADE** &nbsp; | &nbsp; **20,000 randomised messages** &nbsp; | &nbsp; **15 directed checks**
+The Nexys Video accepted six commands and passed its on-board checks. All 12 recorded fields matched a fresh RTL simulation on every one of the 1,024 samples, including the 32 samples before the trigger. That gives **12,288 field comparisons with zero mismatches** for this fixed replay.
 
-[Architecture](#architecture) · [Benchmarks](#simulation-results) · [Hardware capture](#captured-on-silicon) · [Run the tests](#run-the-tests)
+[Raw ILA export](evidence/ila100/NAS-replay.csv) · [Original Vivado screenshot](evidence/ila100/waveform.png) · [Reproduce the comparison](evidence/ila100/README.md) · [Earlier DE0-Nano implementation](https://github.com/A7ma06/FPGA-market-engine/tree/8da0b6d7a0a8bc10cd75afe9578decf2c8db2df7)
 
-</div>
+## System architecture
 
-## Architecture
+![Current and planned system architecture](docs/architecture.png)
 
-![Parser, order manager, shared store, BBO scan and quote outputs](docs/architecture.svg)
+[Build the 150 MHz recheck](recheck/README.md) · [Earlier sweep and tests](BUILD.md) · [Capture on hardware](docs/capture.md) · [Network and 10 GbE roadmap](docs/roadmap.md)
 
-The engine accepts one command at a time on `in_valid && in_ready`. The order manager looks up the order ID and updates the book. The scanner then reads the same 16 slots and publishes the highest bid and lowest ask together. Each side has its own validity flag.
+## Routed implementation
 
-This is a single order book. The engine stores a symbol ID with each order, but the scanner combines all live orders into one quote. Both tests use symbol 1.
+![Critical path by slice](docs/critical-path.png)
 
-## Simulation results
+The latest 150 MHz run passed with **+0.284 ns setup** and **+0.037 ns hold** slack. The board demo used 272 LUTs and 185 flip-flops. All 432 routable nets were routed. Both earlier warnings cleared. Physical replay at this frequency remains to be checked.
 
-**1.581 million valid updates/s** at a simulated 50 MHz, with **600 ns median** and **720 ns p99** from acceptance to quote. These are RTL results for the core using synthetic traffic. They exclude network and host delays.
+[Latest Vivado evidence and placement](evidence/recheck150/README.md) · [Previous 150 MHz implementation](evidence/routed150/README.md)
 
-![Cumulative quote latency and rolling throughput for the 10,000 valid updates](docs/performance.png)
+## What changed
 
-| Command | Updates | Min cycles | Mean cycles | Median | p95 | p99 | Max |
-|:--|--:|--:|--:|--:|--:|--:|--:|
-| ADD | 4,114 | 36 | 36.00 | 36 | 36 | 36 | 36 |
-| CANCEL | 1,941 | 21 | 25.06 | 24 | 33 | 36 | 36 |
-| TRADE | 3,945 | 21 | 25.21 | 24 | 33 | 36 | 36 |
-| **All** | **10,000** | **21** | **29.62** | **30** | **36** | **36** | **36** |
+The original design selected one memory address for both searching and scanning. The 100 MHz timing report showed that selector on the slowest path. The search counter now drives ID and quantity reads directly, while the scan counter drives side and price. Only the valid bits need both addresses. The scanner also initialises as the manager finishes, saving one cycle on every tested command.
 
-**Why 36 cycles?** An ADD remembers the first free slot but still checks the rest of the book for a duplicate ID. A CANCEL or TRADE can stop searching as soon as the ID matches. All three commands then run the full quote scan.
+| Vivado run on XC7A200T-1 | Target | Setup slack | Hold slack | Result |
+|---|---:|---:|---:|---|
+| Experiment 01 | 125 MHz | +0.416 ns | +0.080 ns | Pass |
+| Experiment 01 | 150 MHz | −0.384 ns | +0.106 ns | Fail |
+| Experiment 02 | 150 MHz | +0.354 ns | +0.096 ns | Pass |
+| Reset and voltage recheck | 150 MHz | +0.284 ns | +0.037 ns | Pass |
 
-**How throughput is measured.** The next command waits at the input while the engine is busy. Latency ends when `done` rises. The next handshake occurs two cycles later. The benchmark measures 9,999 intervals between 10,000 handshakes over 6,323,500 ns. The graph averages 250 consecutive intervals at a time.
+The 150 MHz runs used the same target and book depth. Setup slack improved by 0.738 ns from Experiment 01 to 02. The subsequent recheck cleared two warnings and retained a 0.668 ns improvement over Experiment 01. Pulse-width slack was +2.083 ns in all three 150 MHz runs. Experiment 01 values come from the sweep summary. The Experiment 02 values were checked against the full timing report. The sweep ended at the first pass. Maximum frequency and a physical 150 MHz replay remain unverified.
 
-### Verification
+## Compare the RTL simulation
 
-The [Python model](verification/order_book.py) uses a dictionary keyed by order ID. It calculates the best prices directly, independently of the hardware search and scan. At every completion the [cocotb test](verification/test_market.py) checks both prices, both validity flags, the error flag and every live order, including its remaining quantity.
+![Six-message simulation trace](docs/replay.png)
 
-| Randomised stream · seed 42 | Messages | Expected rejections | Mismatches |
-|:--|--:|--:|--:|
-| Mixed commands and error cases | 10,000 | 3,122 | 0 |
-| Valid updates used for the benchmark | 10,000 | 0 | 0 |
+The second buy improves the bid from 100 to 105. Cancelling that order restores 100. A trade of 10 leaves 20 at the ask of 110. The final trade removes that ask. An invalid side is drawn as a dash.
 
-The mixed test exercises duplicate IDs, a full book, missing orders, zero quantities, oversized trades and a reserved command. Rejected commands must leave the book unchanged. Only the valid stream contributes to the performance figures.
+[Raw replay samples](evidence/replay.csv) · [Replay controller](rtl/market_demo_controller.sv) · [Order store](rtl/order_store.sv)
 
-## Board build
+The diagram above numbers the first acceptance as sample 0. The ILA trigger was at buffer sample 32, and the first done was sampled at 68. The RTL publishes the first ADD result just after edge 35, counting the acceptance edge as zero. A rising-edge analyser sees the updated done flag at sample 36. At 150 MHz the 35-cycle interval corresponds to **233.3 ns** of core latency. This calculation excludes transport and host processing.
 
-| Build footprint | Timing at 50 MHz | Verification |
-|:---|:---|:---|
-| **3,323 / 22,320 LEs (15%)** | **+5.907 ns setup slack** | **Six-message baseline board replay** |
-| **2,651 registers · 19,456 memory bits** | **+0.136 ns hold slack** | **15 integration checks** |
+## Verification
 
-The resource and timing figures cover the **full board demo with SignalTap enabled**. The archived board capture predates the parser optimisation. See [the build comparison below](#inside-the-fpga).
-
-## Captured on silicon
-
-A sell order for 30 hits the book at 110. A trade takes 10. The ask stays at 110. The next trade takes the remaining 20, and the ask disappears. The SignalTap trace below captures the FPGA writing each change into the book.
-
-![Six order-store writes captured on the DE0-Nano](docs/signaltap-order-writes.png)
-
-Read the buses at each rising clock edge where `write_enable` is high. From left to right, the engine adds three orders, cancels the second buy, then writes slot 2 twice. The partial trade keeps the slot valid with 20 units remaining. The final trade clears its valid bit.
-
-## Inside the FPGA
-
-The decoder selects fixed bit ranges combinationally. The order manager latches them on the rising edge where `in_valid && in_ready`. The integration test counts from that edge until `done` rises with the published quote. The first ADD to an empty book took **37 → 36 cycles** in simulation. Cancelling an order in slot 0 took **22 → 21 cycles**. Each saved cycle is 20 ns at the board clock.
-
-| Full board build | [Registered parser](https://github.com/A7ma06/FPGA-market-engine/tree/74900fcd6c8e1348f1166ebcbba1977d9c41bd05) | Combinational parser |
-|---|---:|---:|
-| Board clock | 50 MHz | 50 MHz |
-| Logic elements | 3,338 | 3,323 |
-| Dedicated logic registers | 2,668 | 2,651 |
-| Embedded memory bits | 19,456 | 19,456 |
-| Worst reported setup slack on `CLOCK_50` | +5.352 ns | +5.907 ns |
-| Worst reported hold slack on `CLOCK_50` | +0.107 ns | +0.136 ns |
-
-Figures come from the Quartus Prime Lite 25.1 Fitter and Timing Analyzer summaries for the **full board demo with SignalTap enabled**, targeting the Cyclone IV E EP4CE22F17C6. Setup and hold minima are taken separately across the reported timing corners.
-
-## Six messages on hardware
-
-| Replay step | Best bid | Best ask |
-|---|---:|---:|
-| Add buy at 100, quantity 50 | 100 | — |
-| Add buy at 105, quantity 20 | 105 | — |
-| Add sell at 110, quantity 30 | 105 | 110 |
-| Cancel the buy at 105 | 100 | 110 |
-| Trade 10 against the sell | 100 | 110 |
-| Trade the final 20 against the sell | 100 | — |
-
-The board controller checks each result. The integration testbench adds **15 passing checks**, including a full book, reuse of slot 15, an oversized trade, backpressure and reset during a pending transaction.
-
-## Run the tests
-
-Install Icarus Verilog with `iverilog` and `vvp` on PATH. Run the following from the repository root. Tested with Python 3.12, cocotb 2.1 and Icarus Verilog 12.
-
-### Randomised verification and benchmark
+Run from the repository root with Python 3 and Icarus Verilog installed.
 
 ```sh
-python -m pip install -r verification/requirements.txt
-python verification/run.py
+python3 verification/check_capture.py
+sh verification/check_rtl.sh
+python3 -m pip install -r verification/requirements.txt
+python3 verification/run.py --depth 16 --mhz 125
 ```
 
-The runner compiles `market_top`, runs both tests and generates the [latency summary](docs/latency_cycles.csv) and plots. Local outputs go to `build/market/` so running the tests leaves the published results untouched.
+The Python model checks each live order, quote, side-valid flag and error response. Both seeded streams passed. The mixed stream included 3,122 expected rejections. In the valid-only stream, median latency fell from 30 to 29 cycles and p99 from 36 to 35 cycles. The graph below uses an ideal **125 MHz simulation clock**.
 
-| Output | Contents |
-|:--|:--|
-| `mixed.csv`, `benchmark.csv` | Command, error flag, book depth, acceptance time and cycles to quote for each message |
-| `latency_cycles.csv` | Latency by command and across the valid stream |
-| `performance.png` | Quote latency and rolling throughput |
+![Valid stream simulation](evidence/performance.png)
 
-To regenerate the graphs from the local CSV files, run `python verification/plots.py`. The seed, stream length and clock period are set in [test_market.py](verification/test_market.py).
+[Directed tests](evidence/directed.txt) · [Comparison](evidence/comparison.txt) · [Simulation log](evidence/simulation.txt) · [Latency data](evidence/latency_cycles.csv)
 
-### Directed SystemVerilog tests
-
-From PowerShell, run
-
-```powershell
-.\run_tests.ps1
-```
-
-The integration test covers price selection, cancellations, trades, capacity, last-slot reuse, rejected commands, backpressure and reset recovery.
-
-## Replay on hardware
-
-Open quartus/market_demo.qpf in Quartus Prime Lite with Cyclone IV support. Start a full compilation and use the Programmer with USB-Blaster to load output_files/market_board_top.sof. Press and release KEY[0] to replay. LED0 is the heartbeat, LED1 indicates pass, LED2 indicates failure and LED3 indicates the demo is busy.
-
-To capture the writes, open quartus/market_capture.stp. Hold KEY[0], run SignalTap acquisition, then release the button when waiting for the trigger.
+The current design accepts one command at a time. The demo uses a fixed sequence, so synthesis can simplify logic. The next milestone is deterministic Rust replay over 1 GbE with an independent host check. The later ITCH and 10 GbE stages are described in the roadmap.

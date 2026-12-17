@@ -32,9 +32,6 @@ module order_manager #(
     localparam logic [1:0] TRADE  = 2'b10;
     logic read_valid;
     logic [31:0] read_order_id;
-    logic [7:0] read_symbol_id;
-    logic read_side;
-    logic [31:0] read_price;
     logic [31:0] read_quantity;
 
     logic write_enable;
@@ -47,19 +44,12 @@ module order_manager #(
     logic        side_q;
     logic [31:0] price_q;
     logic [31:0] quantity_q;
-    logic [31:0] store_order_id;
-    logic [7:0]  store_symbol_id;
-    logic        store_side;
-    logic [31:0] store_price;
     logic [31:0] store_quantity;
     logic [$clog2(DEPTH)-1:0] search_addr;
     logic free_found_q;
     logic [$clog2(DEPTH)-1:0] free_addr_q;
     logic error_q;
     assign cmd_ready = (state == IDLE) && !scan_enable && !rst;
-    assign scan_valid = read_valid;
-    assign scan_side = read_side;
-    assign scan_price = read_price;
 
 order_store #(.DEPTH(DEPTH)) store (
     .clk(clk),
@@ -69,19 +59,22 @@ order_store #(.DEPTH(DEPTH)) store (
     .write_address(write_address),
     .valid(write_valid),
 
-    .order_id(store_order_id),
-    .symbol_id(store_symbol_id),
-    .side(store_side),
-    .price(store_price),
     .quantity(store_quantity),
 
-    .read_addr(scan_enable ? scan_addr : search_addr),
+    .write_fields(cmd_type_q == ADD),
+    .order_id(order_id_q),
+    .symbol_id(symbol_id_q),
+    .side(side_q),
+    .price(price_q),
+
+    .search_addr(search_addr),
+    .scan_addr(scan_addr),
+    .scan_valid(scan_valid),
+    .scan_side(scan_side),
+    .scan_price(scan_price),
 
     .read_valid(read_valid),
     .read_order_id(read_order_id),
-    .read_symbol_id(read_symbol_id),
-    .read_side(read_side),
-    .read_price(read_price),
     .read_quantity(read_quantity)
 );
 
@@ -171,7 +164,7 @@ always_ff @(posedge clk) begin
     end
     end
 
-// while in WRITE (ADD OR CANCEL)
+// Only ADD replaces the order fields. Trades update quantity and valid.
 always_comb begin 
     write_enable = 1'b0;
     write_address = (cmd_type_q == ADD) 
@@ -180,10 +173,6 @@ always_comb begin
 
     write_valid = 1'b0;
 
-    store_order_id = order_id_q;
-    store_symbol_id = symbol_id_q;
-    store_side = side_q;
-    store_price = price_q;
     store_quantity = quantity_q;
 
      if (state == WRITE) begin
@@ -199,27 +188,15 @@ always_comb begin
                 write_enable = 1'b1;
                 write_valid = 1'b0;
 
-                store_order_id = read_order_id;
-                store_symbol_id = read_symbol_id;
-                store_side = read_side;
-                store_price = read_price;
-                store_quantity = read_quantity;
+                store_quantity = 0;
             end
 
-            TRADE : begin
-            if (quantity_q > 0 &&
-            quantity_q <= read_quantity) begin
-
+            TRADE: begin
+                // SEARCH already checked the quantity. The slot stays selected
+                // until WRITE completes, so no second comparison is needed.
                 write_enable = 1'b1;
-
-                store_order_id = read_order_id;
-                store_symbol_id = read_symbol_id;
-                store_side = read_side;
-                store_price = read_price;
-
                 store_quantity = read_quantity - quantity_q;
                 write_valid = (store_quantity != 0);
-            end
             end
 
             default: begin

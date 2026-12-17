@@ -1,0 +1,209 @@
+--- reference/order_manager.sv.orig	2026-12-16 23:25:13.516572221 +0000
++++ rtl/order_manager.sv	2026-12-16 23:25:13.550524485 +0000
+@@ -32,9 +32,6 @@
+     localparam logic [1:0] TRADE  = 2'b10;
+     logic read_valid;
+     logic [31:0] read_order_id;
+-    logic [7:0] read_symbol_id;
+-    logic read_side;
+-    logic [31:0] read_price;
+     logic [31:0] read_quantity;
+ 
+     logic write_enable;
+@@ -47,19 +44,12 @@
+     logic        side_q;
+     logic [31:0] price_q;
+     logic [31:0] quantity_q;
+-    logic [31:0] store_order_id;
+-    logic [7:0]  store_symbol_id;
+-    logic        store_side;
+-    logic [31:0] store_price;
+     logic [31:0] store_quantity;
+     logic [$clog2(DEPTH)-1:0] search_addr;
+     logic free_found_q;
+     logic [$clog2(DEPTH)-1:0] free_addr_q;
+     logic error_q;
+     assign cmd_ready = (state == IDLE) && !scan_enable && !rst;
+-    assign scan_valid = read_valid;
+-    assign scan_side = read_side;
+-    assign scan_price = read_price;
+ 
+ order_store #(.DEPTH(DEPTH)) store (
+     .clk(clk),
+@@ -69,19 +59,22 @@
+     .write_address(write_address),
+     .valid(write_valid),
+ 
+-    .order_id(store_order_id),
+-    .symbol_id(store_symbol_id),
+-    .side(store_side),
+-    .price(store_price),
+     .quantity(store_quantity),
+ 
+-    .read_addr(scan_enable ? scan_addr : search_addr),
++    .write_fields(cmd_type_q == ADD),
++    .order_id(order_id_q),
++    .symbol_id(symbol_id_q),
++    .side(side_q),
++    .price(price_q),
++
++    .search_addr(search_addr),
++    .scan_addr(scan_addr),
++    .scan_valid(scan_valid),
++    .scan_side(scan_side),
++    .scan_price(scan_price),
+ 
+     .read_valid(read_valid),
+     .read_order_id(read_order_id),
+-    .read_symbol_id(read_symbol_id),
+-    .read_side(read_side),
+-    .read_price(read_price),
+     .read_quantity(read_quantity)
+ );
+ 
+@@ -171,7 +164,7 @@
+     end
+     end
+ 
+-// while in WRITE (ADD OR CANCEL)
++// Only ADD replaces the order fields. Trades update quantity and valid.
+ always_comb begin 
+     write_enable = 1'b0;
+     write_address = (cmd_type_q == ADD) 
+@@ -180,10 +173,6 @@
+ 
+     write_valid = 1'b0;
+ 
+-    store_order_id = order_id_q;
+-    store_symbol_id = symbol_id_q;
+-    store_side = side_q;
+-    store_price = price_q;
+     store_quantity = quantity_q;
+ 
+      if (state == WRITE) begin
+@@ -199,21 +188,13 @@
+                 write_enable = 1'b1;
+                 write_valid = 1'b0;
+ 
+-                store_order_id = read_order_id;
+-                store_symbol_id = read_symbol_id;
+-                store_side = read_side;
+-                store_price = read_price;
+-                store_quantity = read_quantity;
++                store_quantity = 0;
+             end
+ 
+             TRADE: begin
+                 // SEARCH already checked the quantity. The slot stays selected
+                 // until WRITE completes, so no second comparison is needed.
+                 write_enable = 1'b1;
+-                store_order_id = read_order_id;
+-                store_symbol_id = read_symbol_id;
+-                store_side = read_side;
+-                store_price = read_price;
+                 store_quantity = read_quantity - quantity_q;
+                 write_valid = (store_quantity != 0);
+             end
+--- reference/order_store.sv.orig	2026-12-16 23:25:13.515207865 +0000
++++ rtl/order_store.sv	2026-12-16 23:25:13.557536178 +0000
+@@ -5,24 +5,24 @@
+     input logic clk,
+     input logic rst,
+     input logic write_enable,
+-    input logic [$clog2(DEPTH)-1:0]  write_address,
+-    input logic        valid ,    
+-    input logic [31:0] order_id  ,
+-    input logic [7:0]  symbol_id ,
+-    input logic   side      ,
+-    input logic [31:0] price     ,
+-    input logic [31:0] quantity ,
+-    input logic [$clog2(DEPTH)-1:0]  read_addr,
++    input logic write_fields,
++    input logic [$clog2(DEPTH)-1:0] write_address,
++    input logic valid,
++    input logic [31:0] order_id,
++    input logic [7:0] symbol_id,
++    input logic side,
++    input logic [31:0] price,
++    input logic [31:0] quantity,
+ 
+-
+-    output logic  read_valid  ,
++    input logic [$clog2(DEPTH)-1:0] search_addr,
++    output logic read_valid,
+     output logic [31:0] read_order_id,
+-    output logic [7:0] read_symbol_id,
+-    output logic read_side,
+-    output logic [31:0] read_price,
+-    output logic [31:0] read_quantity
+-
++    output logic [31:0] read_quantity,
+ 
++    input logic [$clog2(DEPTH)-1:0] scan_addr,
++    output logic scan_valid,
++    output logic scan_side,
++    output logic [31:0] scan_price
+ );
+ 
+     logic        valid_mem     [0:DEPTH-1];
+@@ -33,35 +33,32 @@
+     logic [31:0] quantity_mem  [0:DEPTH-1];
+     integer i;
+ 
+-always_ff @ (posedge clk) begin
+-    if (rst) begin 
+-    for(i=0; i<DEPTH; i++) begin 
+-    valid_mem[i] <= 1'b0;
++always_ff @(posedge clk) begin
++    if (rst) begin
++        for (i = 0; i < DEPTH; i++)
++            valid_mem[i] <= 1'b0;
+     end
++    else if (write_enable) begin
++        valid_mem[write_address] <= valid;
++        quantity_mem[write_address] <= quantity;
++
++        // A partial trade keeps the original ID, symbol, side and price.
++        if (write_fields) begin
++            order_id_mem[write_address] <= order_id;
++            symbol_id_mem[write_address] <= symbol_id;
++            side_mem[write_address] <= side;
++            price_mem[write_address] <= price;
++        end
+     end
+-
+-else if (write_enable) begin 
+-
+-    valid_mem[write_address] <= valid;
+-    order_id_mem[write_address] <= order_id;
+-    symbol_id_mem[write_address]   <= symbol_id;
+-    side_mem[write_address]    <= side ;
+-    price_mem[write_address]    <= price;
+-    quantity_mem[write_address] <= quantity;
+-end
+-end 
+-
+-always_comb begin 
+-
+-
+- read_order_id = order_id_mem[read_addr];
+- read_symbol_id = symbol_id_mem[read_addr];
+- read_side = side_mem[read_addr];
+- read_price = price_mem[read_addr];
+- read_quantity = quantity_mem[read_addr];
+- read_valid = valid_mem[read_addr];
+-
+ end
+ 
++// Each counter drives its own fields. Only the valid bits need both reads.
++assign read_order_id = order_id_mem[search_addr];
++assign read_quantity = quantity_mem[search_addr];
++assign read_valid = valid_mem[search_addr];
++
++assign scan_price = price_mem[scan_addr];
++assign scan_side = side_mem[scan_addr];
++assign scan_valid = valid_mem[scan_addr];
+ 
+-endmodule 
+\ No newline at end of file
++endmodule

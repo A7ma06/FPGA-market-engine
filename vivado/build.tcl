@@ -11,7 +11,7 @@ create_project -in_memory -part $part
 foreach name {message_parser order_store order_manager bbo_engine market_top market_demo_controller nexys_video_top} {
     read_verilog -sv [file join $root rtl $name.sv]
 }
-read_xdc [file join $root vivado nexys_video.xdc]
+read_xdc [file join $root recheck nexys_video.xdc]
 synth_design -top nexys_video_top -part $part -generic DEPTH=$depth
 opt_design
 place_design

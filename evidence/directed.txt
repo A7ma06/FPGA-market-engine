@@ -1,0 +1,41 @@
+PASS: first buy (35 cycles from acceptance to quote)
+PASS: better buy
+PASS: two-sided book
+PASS: cancel recalculates bid
+PASS: partial trade retains ask
+PASS: full trade removes ask
+PASS: empty book (20 cycles from acceptance to quote)
+PASS: all 16 slots filled
+PASS: final slot reused
+PASS: full book rejected ADD
+PASS: missing order rejected
+PASS: oversized trade rejected
+PASS: recovery after rejected commands
+PASS: held-valid backpressure, exactly two transactions
+PASS: reset aborts pending work and engine recovers
+ALL MARKET_TOP BASIC TESTS PASSED
+tb/tb_market_top.sv:255: $finish called at 12200000 (1ps)
+PASS: depth 16, fill, overflow, cancel, reuse and trade
+tb/tb_depth.sv:40: $finish called at 7430000 (1ps)
+PASS: depth 16, two board replays, first ADD 35 cycles
+tb/tb_nexys.sv:31: $finish called at 5240000 (1ps)
+PASS: depth 64, fill, overflow, cancel, reuse and trade
+tb/tb_depth.sv:40: $finish called at 90470000 (1ps)
+PASS: depth 64, two board replays, first ADD 131 cycles
+tb/tb_nexys.sv:31: $finish called at 16760000 (1ps)
+PASS: depth 256, fill, overflow, cancel, reuse and trade
+tb/tb_depth.sv:40: $finish called at 1344230000 (1ps)
+PASS: depth 256, two board replays, first ADD 515 cycles
+tb/tb_nexys.sv:31: $finish called at 62840000 (1ps)
+PASS:         125 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5560000 (1ps)
+PASS:         130 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5361324 (1ps)
+PASS:         135 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 5170784 (1ps)
+PASS:         140 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4992258 (1ps)
+PASS:         145 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4840992 (1ps)
+PASS:         150 MHz clock model, reset, 2 replays and 35 cycles
+verification/test_fast.sv:51: $finish called at 4686198 (1ps)

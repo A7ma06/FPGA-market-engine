@@ -1,0 +1,574 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Wed Dec 16 23:41:26 2026
+| Host         : [redacted]
+| Command      : report_timing -delay_type min -max_paths 10 -path_type full_clock_expanded -file hold.rpt
+| Design       : fast_top
+| Device       : 7a200t-sbg484
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.096ns  (arrival time - required time)
+  Source:                 board/engine/manager/price_q_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/price_mem_reg_0_15_0_5/RAMB_D1/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.257ns  (logic 0.141ns (54.812%)  route 0.116ns (45.188%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.037ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.816ns
+    Source Clock Delay      (SCD):    -0.576ns
+    Clock Pessimism Removal (CPR):    -0.277ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.723    -0.576    board/engine/manager/engine_clk
+    SLICE_X3Y96          FDRE                                         r  board/engine/manager/price_q_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X3Y96          FDRE (Prop_fdre_C_Q)         0.141    -0.435 r  board/engine/manager/price_q_reg[3]/Q
+                         net (fo=1, routed)           0.116    -0.319    board/engine/manager/store/price_mem_reg_0_15_0_5/DIB1
+    SLICE_X6Y96          RAMD32                                       r  board/engine/manager/store/price_mem_reg_0_15_0_5/RAMB_D1/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.998    -0.816    board/engine/manager/store/price_mem_reg_0_15_0_5/WCLK
+    SLICE_X6Y96          RAMD32                                       r  board/engine/manager/store/price_mem_reg_0_15_0_5/RAMB_D1/CLK
+                         clock pessimism              0.277    -0.539    <hidden>
+    SLICE_X6Y96          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.124    -0.415    board/engine/manager/store/price_mem_reg_0_15_0_5/RAMB_D1
+  -------------------------------------------------------------------
+                         required time                          0.415    <hidden>
+                         arrival time                          -0.319    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.096    <hidden>
+
+Slack (MET) :             0.112ns  (arrival time - required time)
+  Source:                 board/engine/manager/order_id_q_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/SP/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.269ns  (logic 0.141ns (52.358%)  route 0.128ns (47.642%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.815ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.250ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y98          FDRE                                         r  board/engine/manager/order_id_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y98          FDRE (Prop_fdre_C_Q)         0.141    -0.437 r  board/engine/manager/order_id_q_reg[1]/Q
+                         net (fo=5, routed)           0.128    -0.309    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/D
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/SP/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.999    -0.815    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/WCLK
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/SP/CLK
+                         clock pessimism              0.250    -0.565    <hidden>
+    SLICE_X6Y98          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.144    -0.421    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/SP
+  -------------------------------------------------------------------
+                         required time                          0.421    <hidden>
+                         arrival time                          -0.309    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.112    <hidden>
+
+Slack (MET) :             0.114ns  (arrival time - required time)
+  Source:                 board/engine/manager/side_q_reg/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/side_mem_reg_0_15_0_0/DP/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.187ns  (logic 0.128ns (68.397%)  route 0.059ns (31.603%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.815ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.250ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y97          FDRE                                         r  board/engine/manager/side_q_reg/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y97          FDRE (Prop_fdre_C_Q)         0.128    -0.450 r  board/engine/manager/side_q_reg/Q
+                         net (fo=2, routed)           0.059    -0.391    board/engine/manager/store/side_mem_reg_0_15_0_0/D
+    SLICE_X6Y97          RAMD32                                       r  board/engine/manager/store/side_mem_reg_0_15_0_0/DP/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.999    -0.815    board/engine/manager/store/side_mem_reg_0_15_0_0/WCLK
+    SLICE_X6Y97          RAMD32                                       r  board/engine/manager/store/side_mem_reg_0_15_0_0/DP/CLK
+                         clock pessimism              0.250    -0.565    <hidden>
+    SLICE_X6Y97          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.060    -0.505    board/engine/manager/store/side_mem_reg_0_15_0_0/DP
+  -------------------------------------------------------------------
+                         required time                          0.505    <hidden>
+                         arrival time                          -0.391    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.114    <hidden>
+
+Slack (MET) :             0.122ns  (arrival time - required time)
+  Source:                 board/reset_sync_reg[0]/C
+                            (rising edge-triggered cell FDPE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/reset_sync_reg[1]/D
+                            (rising edge-triggered cell FDPE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.197ns  (logic 0.141ns (71.611%)  route 0.056ns (28.389%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.884ns
+    Source Clock Delay      (SCD):    -0.644ns
+    Clock Pessimism Removal (CPR):    -0.240ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.656    -0.644    board/engine_clk
+    SLICE_X3Y101         FDPE                                         r  board/reset_sync_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X3Y101         FDPE (Prop_fdpe_C_Q)         0.141    -0.503 r  board/reset_sync_reg[0]/Q
+                         net (fo=1, routed)           0.056    -0.447    board/reset_sync[0]
+    SLICE_X3Y101         FDPE                                         r  board/reset_sync_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.930    -0.884    board/engine_clk
+    SLICE_X3Y101         FDPE                                         r  board/reset_sync_reg[1]/C
+                         clock pessimism              0.240    -0.644    <hidden>
+    SLICE_X3Y101         FDPE (Hold_fdpe_C_D)         0.075    -0.569    board/reset_sync_reg[1]
+  -------------------------------------------------------------------
+                         required time                          0.569    <hidden>
+                         arrival time                          -0.447    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.122    <hidden>
+
+Slack (MET) :             0.128ns  (arrival time - required time)
+  Source:                 board/sw_meta_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/sw_sync_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.199ns  (logic 0.141ns (70.953%)  route 0.058ns (29.047%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.886ns
+    Source Clock Delay      (SCD):    -0.646ns
+    Clock Pessimism Removal (CPR):    -0.240ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.654    -0.646    board/engine_clk
+    SLICE_X0Y109         FDRE                                         r  board/sw_meta_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X0Y109         FDRE (Prop_fdre_C_Q)         0.141    -0.505 r  board/sw_meta_reg[1]/Q
+                         net (fo=1, routed)           0.058    -0.447    board/sw_meta[1]
+    SLICE_X0Y109         FDRE                                         r  board/sw_sync_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.928    -0.886    board/engine_clk
+    SLICE_X0Y109         FDRE                                         r  board/sw_sync_reg[1]/C
+                         clock pessimism              0.240    -0.646    <hidden>
+    SLICE_X0Y109         FDRE (Hold_fdre_C_D)         0.071    -0.575    board/sw_sync_reg[1]
+  -------------------------------------------------------------------
+                         required time                          0.575    <hidden>
+                         arrival time                          -0.447    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.128    <hidden>
+
+Slack (MET) :             0.131ns  (arrival time - required time)
+  Source:                 board/sw_meta_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/sw_sync_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.206ns  (logic 0.141ns (68.336%)  route 0.065ns (31.664%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.886ns
+    Source Clock Delay      (SCD):    -0.646ns
+    Clock Pessimism Removal (CPR):    -0.240ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.654    -0.646    board/engine_clk
+    SLICE_X0Y109         FDRE                                         r  board/sw_meta_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X0Y109         FDRE (Prop_fdre_C_Q)         0.141    -0.505 r  board/sw_meta_reg[0]/Q
+                         net (fo=1, routed)           0.065    -0.439    board/sw_meta[0]
+    SLICE_X0Y109         FDRE                                         r  board/sw_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.928    -0.886    board/engine_clk
+    SLICE_X0Y109         FDRE                                         r  board/sw_sync_reg[0]/C
+                         clock pessimism              0.240    -0.646    <hidden>
+    SLICE_X0Y109         FDRE (Hold_fdre_C_D)         0.075    -0.571    board/sw_sync_reg[0]
+  -------------------------------------------------------------------
+                         required time                          0.571    <hidden>
+                         arrival time                          -0.439    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.131    <hidden>
+
+Slack (MET) :             0.139ns  (arrival time - required time)
+  Source:                 board/engine/manager/order_id_q_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/DP/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.269ns  (logic 0.141ns (52.358%)  route 0.128ns (47.642%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.815ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.250ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y98          FDRE                                         r  board/engine/manager/order_id_q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y98          FDRE (Prop_fdre_C_Q)         0.141    -0.437 r  board/engine/manager/order_id_q_reg[1]/Q
+                         net (fo=5, routed)           0.128    -0.309    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/D
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/DP/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.999    -0.815    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/WCLK
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/DP/CLK
+                         clock pessimism              0.250    -0.565    <hidden>
+    SLICE_X6Y98          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.117    -0.448    board/engine/manager/store/order_id_mem_reg_0_15_0_5__0/DP
+  -------------------------------------------------------------------
+                         required time                          0.448    <hidden>
+                         arrival time                          -0.309    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.139    <hidden>
+
+Slack (MET) :             0.148ns  (arrival time - required time)
+  Source:                 board/engine/manager/order_id_q_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/order_id_mem_reg_0_15_0_5/SP/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.282ns  (logic 0.141ns (50.000%)  route 0.141ns (50.000%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.815ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.250ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y98          FDRE                                         r  board/engine/manager/order_id_q_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y98          FDRE (Prop_fdre_C_Q)         0.141    -0.437 r  board/engine/manager/order_id_q_reg[0]/Q
+                         net (fo=5, routed)           0.141    -0.296    board/engine/manager/store/order_id_mem_reg_0_15_0_5/D
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5/SP/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.999    -0.815    board/engine/manager/store/order_id_mem_reg_0_15_0_5/WCLK
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5/SP/CLK
+                         clock pessimism              0.250    -0.565    <hidden>
+    SLICE_X6Y98          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.121    -0.444    board/engine/manager/store/order_id_mem_reg_0_15_0_5/SP
+  -------------------------------------------------------------------
+                         required time                          0.444    <hidden>
+                         arrival time                          -0.296    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.148    <hidden>
+
+Slack (MET) :             0.149ns  (arrival time - required time)
+  Source:                 board/engine/manager/price_q_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/price_mem_reg_0_15_0_5/RAMA/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.311ns  (logic 0.141ns (45.298%)  route 0.170ns (54.702%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.015ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.816ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.253ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y97          FDRE                                         r  board/engine/manager/price_q_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y97          FDRE (Prop_fdre_C_Q)         0.141    -0.437 r  board/engine/manager/price_q_reg[0]/Q
+                         net (fo=1, routed)           0.170    -0.267    board/engine/manager/store/price_mem_reg_0_15_0_5/DIA0
+    SLICE_X6Y96          RAMD32                                       r  board/engine/manager/store/price_mem_reg_0_15_0_5/RAMA/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.998    -0.816    board/engine/manager/store/price_mem_reg_0_15_0_5/WCLK
+    SLICE_X6Y96          RAMD32                                       r  board/engine/manager/store/price_mem_reg_0_15_0_5/RAMA/CLK
+                         clock pessimism              0.253    -0.563    <hidden>
+    SLICE_X6Y96          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.147    -0.416    board/engine/manager/store/price_mem_reg_0_15_0_5/RAMA
+  -------------------------------------------------------------------
+                         required time                          0.416    <hidden>
+                         arrival time                          -0.267    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.149    <hidden>
+
+Slack (MET) :             0.155ns  (arrival time - required time)
+  Source:                 board/engine/manager/order_id_q_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Destination:            board/engine/manager/store/order_id_mem_reg_0_15_0_5/DP/I
+                            (rising edge-triggered cell RAMD32 clocked by faster.clk_out  {rise@0.000ns fall@3.333ns period=6.667ns})
+  Path Group:             faster.clk_out
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (faster.clk_out rise@0.000ns - faster.clk_out rise@0.000ns)
+  Data Path Delay:        0.282ns  (logic 0.141ns (50.000%)  route 0.141ns (50.000%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.013ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.815ns
+    Source Clock Delay      (SCD):    -0.578ns
+    Clock Pessimism Removal (CPR):    -0.250ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.243     0.243 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.440     0.683    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.540    -1.856 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.531    -1.325    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    -1.299 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.721    -0.578    board/engine/manager/engine_clk
+    SLICE_X7Y98          FDRE                                         r  board/engine/manager/order_id_q_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X7Y98          FDRE (Prop_fdre_C_Q)         0.141    -0.437 r  board/engine/manager/order_id_q_reg[0]/Q
+                         net (fo=5, routed)           0.141    -0.296    board/engine/manager/store/order_id_mem_reg_0_15_0_5/D
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5/DP/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock faster.clk_out rise edge)
+                                                      0.000     0.000 r  <hidden>
+    R4                                                0.000     0.000 r  clk
+                         net (fo=0)                   0.000     0.000    clk
+    R4                   IBUF (Prop_ibuf_I_O)         0.431     0.431 r  clk_IBUF_inst/O
+                         net (fo=1, routed)           0.480     0.911    clk_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.332    -2.421 r  faster.mmcm/CLKOUT0
+                         net (fo=1, routed)           0.579    -1.843    faster.clk_out
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.029    -1.814 r  faster.clk_buf/O
+                         net (fo=247, routed)         0.999    -0.815    board/engine/manager/store/order_id_mem_reg_0_15_0_5/WCLK
+    SLICE_X6Y98          RAMD32                                       r  board/engine/manager/store/order_id_mem_reg_0_15_0_5/DP/CLK
+                         clock pessimism              0.250    -0.565    <hidden>
+    SLICE_X6Y98          RAMD32 (Hold_ramd32_CLK_I)
+                                                      0.114    -0.451    board/engine/manager/store/order_id_mem_reg_0_15_0_5/DP
+  -------------------------------------------------------------------
+                         required time                          0.451    <hidden>
+                         arrival time                          -0.296    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.155    <hidden>
+
+
+
+
